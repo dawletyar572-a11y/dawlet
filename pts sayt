@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programmalıq támiynat sapasın támiyinlew usılları</title>
+<style>
+  :root{
+    --ink:#0E1B2A;
+    --paper:#F4F1EA;
+    --blue-deep:#16324F;
+    --blue-mid:#2C6E8E;
+    --teal:#3E8E83;
+    --amber:#C97B3D;
+    --line:#C9C2B2;
+    --paper-card:#FBF9F4;
+    --mono: 'Courier New', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    width:100%;height:100%;
+    background:var(--ink);
+    font-family:'Georgia','Times New Roman',serif;
+    overflow:hidden;
+  }
+  .deck{
+    position:relative;
+    width:100vw;height:100vh;
+  }
+  .slide{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    display:none;
+    background:var(--paper);
+    color:var(--ink);
+    background-image:
+      linear-gradient(rgba(14,27,42,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14,27,42,0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .slide.active{
+    display:flex;
+    flex-direction:column;
+    animation: fadeIn .45s ease;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .slide-inner{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:64px 88px 40px 88px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--blue-mid);
+    border-left:3px solid var(--amber);
+    padding-left:10px;
+    margin-bottom:18px;
+  }
+  h1{
+    font-size:52px;
+    line-height:1.08;
+    margin:0 0 18px 0;
+    color:var(--blue-deep);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  h2{
+    font-size:36px;
+    margin:0 0 26px 0;
+    color:var(--blue-deep);
+    font-weight:700;
+    border-bottom: 2px solid var(--line);
+    padding-bottom:14px;
+  }
+  h3{
+    font-size:21px;
+    color:var(--blue-mid);
+    margin:0 0 8px 0;
+    font-weight:700;
+  }
+  p, li{
+    font-size:18px;
+    line-height:1.55;
+    color:#27323E;
+  }
+  .subtitle{
+    font-size:20px;
+    color:var(--blue-mid);
+    font-style:italic;
+    margin-bottom:8px;
+  }
+  .content{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    overflow:hidden;
+  }
+  .footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 88px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--blue-mid);
+    border-top:1px solid var(--line);
+    letter-spacing:0.05em;
+  }
+  .footer .pageno{
+    font-weight:700;
+    color:var(--blue-deep);
+  }
+  .progress-bar{
+    position:absolute;
+    bottom:0;left:0;
+    height:4px;
+    background:var(--amber);
+    transition:width .35s ease;
+  }
+
+  /* TITLE SLIDE */
+  .slide-title{
+    background:var(--blue-deep);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size:52px 52px;
+    color:var(--paper);
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .slide-title .slide-inner{
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .title-mark{
+    font-family:var(--mono);
+    font-size:14px;
+    letter-spacing:0.25em;
+    color:var(--teal);
+    margin-bottom:28px;
+    text-transform:uppercase;
+  }
+  .slide-title h1{
+    color:var(--paper);
+    font-size:58px;
+    max-width:880px;
+  }
+  .slide-title .subtitle{
+    color:#9FC3CE;
+    font-size:22px;
+    max-width:760px;
+  }
+  .qc-stamp{
+    position:absolute;
+    right:88px;
+    top:64px;
+    width:108px;height:108px;
+    border:2px solid var(--teal);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-12deg);
+    opacity:0.85;
+  }
+  .qc-stamp span{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--teal);
+    text-align:center;
+    line-height:1.3;
+    letter-spacing:0.06em;
+  }
+
+  /* TOC */
+  .toc-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 40px;
+    margin-top:10px;
+  }
+  .toc-item{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .toc-num{
+    font-family:var(--mono);
+    color:var(--amber);
+    font-weight:700;
+    font-size:16px;
+    min-width:28px;
+  }
+  .toc-text{
+    font-size:16px;
+    color:var(--ink);
+  }
+
+  /* GENERIC LISTS */
+  ul.clean{ list-style:none; padding:0; margin:0;}
+  ul.clean li{
+    position:relative;
+    padding-left:26px;
+    margin-bottom:14px;
+  }
+  ul.clean li::before{
+    content:"—";
+    position:absolute;
+    left:0;
+    color:var(--amber);
+    font-weight:700;
+  }
+  .two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    flex:1;
+  }
+  .three-col{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:28px;
+    flex:1;
+  }
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:24px 26px;
+  }
+  .card h3{margin-bottom:10px;}
+  .card p, .card li{font-size:16px;}
+
+  .big-stat{
+    font-family:var(--mono);
+    font-size:64px;
+    font-weight:700;
+    color:var(--blue-deep);
+    line-height:1;
+  }
+  .stat-label{
+    font-size:15px;
+    color:var(--blue-mid);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    margin-top:6px;
+  }
+
+  table.dataT{
+    width:100%;
+    border-collapse:collapse;
+    font-size:16px;
+    margin-top:8px;
+  }
+  table.dataT th{
+    text-align:left;
+    background:var(--blue-deep);
+    color:var(--paper);
+    padding:10px 14px;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  table.dataT td{
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    background:var(--paper-card);
+  }
+  table.dataT tr:nth-child(even) td{
+    background:#F1EDE3;
+  }
+
+  .flow{
+    display:flex;
+    align-items:center;
+    gap:0;
+    flex:1;
+    flex-wrap:wrap;
+  }
+  .flow-step{
+    background:var(--paper-card);
+    border:1px solid var(--blue-mid);
+    border-radius:4px;
+    padding:18px 20px;
+    min-width:150px;
+    text-align:center;
+    position:relative;
+  }
+  .flow-step .fnum{
+    font-family:var(--mono);
+    color:var(--amber);
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .flow-step .flabel{
+    font-size:15px;
+    font-weight:700;
+    color:var(--blue-deep);
+  }
+  .flow-arrow{
+    font-size:24px;
+    color:var(--blue-mid);
+    padding:0 14px;
+  }
+
+  .badge{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.05em;
+    padding:3px 10px;
+    border-radius:3px;
+    background:var(--teal);
+    color:#fff;
+    margin-bottom:8px;
+  }
+  .badge.amber{background:var(--amber);}
+  .badge.blue{background:var(--blue-mid);}
+
+  .pyramid{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    justify-content:center;
+    flex:1;
+  }
+  .pyramid-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    border-radius:3px;
+    padding:14px;
+  }
+
+  .nav-btn{
+    position:fixed;
+    top:50%;
+    transform:translateY(-50%);
+    background:rgba(14,27,42,0.78);
+    color:#fff;
+    border:none;
+    width:46px;height:46px;
+    border-radius:50%;
+    font-size:22px;
+    cursor:pointer;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .2s;
+  }
+  .nav-btn:hover{background:var(--blue-mid);}
+  .nav-prev{left:18px;}
+  .nav-next{right:18px;}
+
+  .menu-btn{
+    position:fixed;
+    top:18px;right:18px;
+    background:rgba(14,27,42,0.78);
+    color:#fff;
+    border:none;
+    padding:8px 16px;
+    border-radius:20px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.05em;
+    cursor:pointer;
+    z-index:50;
+  }
+  .menu-btn:hover{background:var(--blue-mid);}
+
+  .menu-overlay{
+    position:fixed;
+    top:0;left:0;width:100%;height:100%;
+    background:rgba(14,27,42,0.92);
+    z-index:100;
+    display:none;
+    align-items:center;
+    justify-content:center;
+  }
+  .menu-overlay.active{display:flex;}
+  .menu-box{
+    background:var(--paper);
+    border-radius:6px;
+    padding:36px 44px;
+    max-width:760px;
+    width:90%;
+    max-height:80vh;
+    overflow-y:auto;
+  }
+  .menu-box h2{border:none;}
+  .menu-box .toc-item{cursor:pointer;}
+  .menu-close{
+    position:absolute;
+    top:24px;right:30px;
+    color:#fff;
+    font-size:28px;
+    cursor:pointer;
+    background:none;
+    border:none;
+  }
+
+  /* small screens scaling helper */
+  .compact p, .compact li{font-size:16px;}
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide slide-title active">
+    <div class="slide-inner">
+      <div class="qc-stamp"><span>SAPA<br>NAZARETI</span></div>
+      <div class="title-mark">Programmalıq injiniring kursı</div>
+      <h1>Programmalıq támiynat sapasın támiyinlew usılları</h1>
+      <p class="subtitle">Ónim hám process sapası, sapa kórsetkishleri, standartlar hám sertifikatlaw, sınaw metodları</p>
+    </div>
+    <div class="footer">
+      <span>PROGRAMMALIQ INJINIRING</span>
+      <span class="pageno">01 / 18</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: TOC -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Mazmunı</div>
+      <h2>Slaydlar dizimi</h2>
+      <div class="toc-grid">
+        <div class="toc-item" onclick="goTo(2)"><span class="toc-num">03</span><span class="toc-text">Ónim hám process sapası</span></div>
+        <div class="toc-item" onclick="goTo(3)"><span class="toc-num">04</span><span class="toc-text">Sapanı qadaǵalaw basqıshı</span></div>
+        <div class="toc-item" onclick="goTo(4)"><span class="toc-num">05</span><span class="toc-text">Nátiyjelilik hám isenimlilik</span></div>
+        <div class="toc-item" onclick="goTo(5)"><span class="toc-num">06</span><span class="toc-text">Sapaǵa tásir etiwshi faktorlar</span></div>
+        <div class="toc-item" onclick="goTo(6)"><span class="toc-num">07</span><span class="toc-text">Sapa kórsetkishleri hám mánisleri</span></div>
+        <div class="toc-item" onclick="goTo(7)"><span class="toc-num">08</span><span class="toc-text">Sapanı muǵdarlıq bahalaw</span></div>
+        <div class="toc-item" onclick="goTo(8)"><span class="toc-num">09</span><span class="toc-text">Sapa kriteriyaları</span></div>
+        <div class="toc-item" onclick="goTo(9)"><span class="toc-num">10</span><span class="toc-text">Islep shıǵıw standartları</span></div>
+        <div class="toc-item" onclick="goTo(10)"><span class="toc-num">11</span><span class="toc-text">Sertifikatlaw</span></div>
+        <div class="toc-item" onclick="goTo(11)"><span class="toc-num">12</span><span class="toc-text">Uliwma sapa basqarıwı (TQM)</span></div>
+        <div class="toc-item" onclick="goTo(12)"><span class="toc-num">13</span><span class="toc-text">Ónimdi tastıyıqlaw</span></div>
+        <div class="toc-item" onclick="goTo(13)"><span class="toc-num">14</span><span class="toc-text">Texnikalıq sapa basqarıwı</span></div>
+        <div class="toc-item" onclick="goTo(14)"><span class="toc-num">15</span><span class="toc-text">Process basqarıwı</span></div>
+        <div class="toc-item" onclick="goTo(15)"><span class="toc-num">16</span><span class="toc-text">Qara/Aq quti sınaqları</span></div>
+        <div class="toc-item" onclick="goTo(16)"><span class="toc-num">17</span><span class="toc-text">Testlerdi rejelestiriw, V&V</span></div>
+        <div class="toc-item" onclick="goTo(17)"><span class="toc-num">18</span><span class="toc-text">Sapa basqarıw modeli, rawajlanıw</span></div>
+      </div>
+    </div>
+    <div class="footer"><span>PROGRAMMALIQ INJINIRING</span><span class="pageno">02 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 3: PRODUCT vs PROCESS QUALITY -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Sapa túsinigi</div>
+      <h2>Ónim sapası hám process sapası</h2>
+      <div class="two-col">
+        <div class="card">
+          <div class="badge blue">ÓNIM SAPASI</div>
+          <h3>Tayar programmalıq ónimniń ózgelikleri</h3>
+          <ul class="clean">
+            <li>Talaplarǵa say keliwi (functionality)</li>
+            <li>Qátesizlik (correctness) hám turaqlılıq</li>
+            <li>Paydalanıwshı kútkenine juwap beriw dárejesi</li>
+            <li>Tikkerey ónimniń ózinde ólshenedi: qate sanı, ótiw múddeti, ónimdarlıq</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="badge amber">PROCESS SAPASI</div>
+          <h3>Islep shıǵıw processiniń sho'lkemlestiriliwi</h3>
+          <ul class="clean">
+            <li>Jobalastırıw, kodlaw, sınaw basqıshlarınıń tártibi</li>
+            <li>Standartlar hám metodologiyalardı ústaw dárejesi</li>
+            <li>Dokumentaciya, versiyalardı basqarıw, review tártibi</li>
+            <li>Jaqsı process — sapalı ónimge ǵárez túrde alıp keledi</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:18px;font-style:italic;color:var(--blue-mid);">Process sapası — sebep; ónim sapası — onıń nátiyjesi. Eki tárep birgelikte qaraladı.</p>
+    </div>
+    <div class="footer"><span>ÓNIM HÁM PROCESS SAPASI</span><span class="pageno">03 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 4: QUALITY CONTROL STAGE -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Qadaǵalaw</div>
+      <h2>Programmalıq támiynattıń sapasın qadaǵalaw basqıshı</h2>
+      <div class="content">
+        <p>Sapanı qadaǵalaw (Quality Control, QC) — ónimniń belgilengen talaplarǵa say keliwin tekserіw maqsetinde islep shıǵılǵan ámeliy is-háreketler kompleksi.</p>
+        <div class="flow" style="margin-top:24px;">
+          <div class="flow-step"><div class="fnum">01</div><div class="flabel">Talaptı anıqlaw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">02</div><div class="flabel">Ólshew/Tekseriw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">03</div><div class="flabel">Salıstırıw (etalon)</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">04</div><div class="flabel">Qate anıqlaw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">05</div><div class="flabel">Túzetiw is-háreketi</div></div>
+        </div>
+        <p style="margin-top:26px;">Bul basqısh kod review, statikalıq analiz, testlew hám audit sıyaqlı ámellerdi óz ishine aladı, hám ol islep shıǵıwdıń hár bir basqıshında qaytalanıp barıladı (iterativlik).</p>
+      </div>
+    </div>
+    <div class="footer"><span>SAPANI QADAǴALAW</span><span class="pageno">04 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 5: PERFORMANCE & RELIABILITY -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Tiykarǵı eki ózgelik</div>
+      <h2>Nátiyjelilik hám isenimlilik</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Nátiyjelilik (Efficiency)</h3>
+          <p>Programmanıń resurslardı (waqıt, protsessor, gúshlilik, gigiyena yadi) qanshelli tutımlı paydalanıp, kerekli function-nı orınlawı.</p>
+          <ul class="clean">
+            <li>Orınlaw waqıtı (execution time)</li>
+            <li>Resurslardı tutımlı paydalanıw</li>
+            <li>Júklemege shıdamlılıq (load qarsı)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Isenimlilik (Reliability)</h3>
+          <p>Programmalıq támiynattıń belgili waqıt aralıǵında, belgili shártlerde qatesiz isley alıw qábileti.</p>
+          <ul class="clean">
+            <li>MTBF — qatelıqlar arasındaǵı ortasha waqıt</li>
+            <li>Avariyaǵa shıdamlılıq (fault tolerance)</li>
+            <li>Qaytarıp tiklew (recoverability) qábileti</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>NÁTIYJELILIK / ISENIMLILIK</span><span class="pageno">05 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 6: FACTORS AFFECTING QUALITY -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Sebepler</div>
+      <h2>Programmalıq támiynat sapasına tásir etiwshi faktorlar</h2>
+      <div class="three-col">
+        <div class="card">
+          <h3>Insan faktorı</h3>
+          <ul class="clean">
+            <li>Komandanıń bilikliligi</li>
+            <li>Tájiriybe dárejesi</li>
+            <li>Qatnasıw hám muwapıqlastırıw</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Process faktorı</h3>
+          <ul class="clean">
+            <li>Metodologiya saylanıwı</li>
+            <li>Talaplardıń anıqlıǵı</li>
+            <li>Waqıt hám resurs basqarıwı</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Texnikalıq faktor</h3>
+          <ul class="clean">
+            <li>Qollanılatın quraller hám tiller</li>
+            <li>Arxitektura sapası</li>
+            <li>Sınaw infrastrukturası</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:20px;">Bul faktorlardıń hár qaysısı bir-birine tásir etip, jıyındı sapa nátiyjesin belgileydi.</p>
+    </div>
+    <div class="footer"><span>SAPAǴA TÁSIR ETIWSHI FAKTORLAR</span><span class="pageno">06 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 7: QUALITY METRICS AND VALUES -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Ólshew</div>
+      <h2>Sapa kórsetkishleri hám mánisleri</h2>
+      <table class="dataT">
+        <tr><th>Kórsetkish</th><th>Mánisi</th><th>Ólshew birligi</th></tr>
+        <tr><td>Qatelik tıǵızlıǵı</td><td>1000 koq qatarǵa qate sanı</td><td>defects/KLOC</td></tr>
+        <tr><td>Test qamtıwı</td><td>Sınaqtan ótken kod bólegi</td><td>%</td></tr>
+        <tr><td>MTBF</td><td>Qatelikler arasındaǵı ortasha waqıt</td><td>saat</td></tr>
+        <tr><td>Ónimdarlıq</td><td>Birlik waqıttaǵı orınlanǵan operatsiya</td><td>op/sek</td></tr>
+        <tr><td>Qollap-quwatlaw qıyınlıǵı</td><td>Ózgeris kirgiziwge ketken waqıt</td><td>sa'at/ózgeris</td></tr>
+      </table>
+      <p style="margin-top:18px;">Kórsetkishler sapanı subyektiv emes, sanlıq túrde bahalawǵa imkan beredi hám process dawamında salıstırıw ushın tiykar bolıp xizmet etedi.</p>
+    </div>
+    <div class="footer"><span>SAPA KÓRSETKISHLERI</span><span class="pageno">07 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 8: QUANTITATIVE ASSESSMENT -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Bahalaw metodı</div>
+      <h2>Programmalıq támiynat sapasın muǵdarlıq bahalaw</h2>
+      <div class="content">
+        <p>Muǵdarlıq bahalaw — sapanı sanlar hám formulalar arqalı ańlatıw, subyektivlikti azaytıw maqsetinde qollanıladı.</p>
+        <div class="three-col" style="margin-top:20px;">
+          <div class="card" style="text-align:center;">
+            <div class="big-stat">D/KLOC</div>
+            <div class="stat-label">Qate tıǵızlıǵı formulası</div>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div class="big-stat">McCabe</div>
+            <div class="stat-label">Cikllomatikalıq complekslik</div>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div class="big-stat">Halstead</div>
+            <div class="stat-label">Programma kólemi metrikası</div>
+          </div>
+        </div>
+        <p style="margin-top:22px;">Bunday metrikalar arqalı sapa ósimi yamasa páseyiwi waqıt boyınsha baqlanıp, basqarıw qararları qabıllanadı.</p>
+      </div>
+    </div>
+    <div class="footer"><span>MUǴDARLIQ BAHALAW</span><span class="pageno">08 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 9: QUALITY CRITERIA -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">ISO 9126 / ISO 25010 tiykarında</div>
+      <h2>Programmalıq támiynat ushın sapa kriteriyaları</h2>
+      <div class="two-col">
+        <div class="card">
+          <ul class="clean">
+            <li><b>Funktsionallıq</b> — talaplardı orınlaw qábileti</li>
+            <li><b>Isenimlilik</b> — turaqlı islew qábileti</li>
+            <li><b>Paydalanıwshanlıq</b> — qollanıwdıń ańsatlıǵı</li>
+          </ul>
+        </div>
+        <div class="card">
+          <ul class="clean">
+            <li><b>Nátiyjelilik</b> — resurslardı tutımlı qollanıw</li>
+            <li><b>Qollap-quwatlanıwshanlıq</b> — ózgeris kirgiziw ańsatlıǵı</li>
+            <li><b>Kóshiriliwshenlik (portability)</b> — basqa ortalıqqa ótiw qábileti</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:18px;font-style:italic;color:var(--blue-mid);">Bul alтı kriteriy — xalıqaralıq ISO 25010 standartınıń tiykarǵı sapa modeline kiredi.</p>
+    </div>
+    <div class="footer"><span>SAPA KRITERIYALARI</span><span class="pageno">09 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 10: DEVELOPMENT STANDARDS -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Normativlik tiykar</div>
+      <h2>Programmalıq támiynattı islep shıǵıw standartları</h2>
+      <div class="content">
+        <p>Sapa támiynatı standartları — islep shıǵıw processi hám ónimniń sapasın bir qıylı dárejede saqlawdı támiynleytin normativ qurallar.</p>
+        <div class="three-col" style="margin-top:20px;">
+          <div class="card">
+            <div class="badge blue">XALIQARALIQ</div>
+            <h3>ISO/IEC 9000, 25010</h3>
+            <p>Uliwma sapa basqarıw hám sapa modeli standartları</p>
+          </div>
+          <div class="card">
+            <div class="badge amber">PROCESS</div>
+            <h3>CMMI, ISO 12207</h3>
+            <p>Islep shıǵıw process jetilisiwin bahalaw standartları</p>
+          </div>
+          <div class="card">
+            <div class="badge blue">SAQLAW</div>
+            <h3>IEEE 829, ISO/IEC 29119</h3>
+            <p>Sınaw hám dokumentaciyalaw standartları</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>ISLEP SHIǴIW STANDARTLARI</span><span class="pageno">10 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 11: CERTIFICATION -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Tastıyıqlaw procedurası</div>
+      <h2>Programmalıq támiynattı sertifikatlaw</h2>
+      <div class="content">
+        <p>Sertifikatlaw — ónimniń belgilengen standartlarǵa say keliwin tiyisli organ tárepinen rásmiy túrde tastıyıqlaw procesi.</p>
+        <div class="flow" style="margin-top:24px;">
+          <div class="flow-step"><div class="fnum">01</div><div class="flabel">Áriza beriw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">02</div><div class="flabel">Dokumentlerdi tekseriw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">03</div><div class="flabel">Sınaqtan ótkeriw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">04</div><div class="flabel">Sertifikat beriw</div></div>
+        </div>
+        <p style="margin-top:24px;">Sertifikatlaw nátiyjesinde ónim nızam jaqtan tastıyıqlanǵan sapa belgisine iye boladı, bul paydalanıwshı isenimin asıradı hám bazarǵa shıǵıw múmkinshiligin beredi.</p>
+      </div>
+    </div>
+    <div class="footer"><span>SERTIFIKATLAW</span><span class="pageno">11 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 12: TQM -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Basqarıw konsepciyası</div>
+      <h2>Uliwma sapa basqarıwı (Total Quality Management)</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Tiykarǵı principler</h3>
+          <ul class="clean">
+            <li>Paydalanıwshı talabına tolıq baǵdarlanıw</li>
+            <li>Barlıq qátnasıwshılardıń (xızmetkerlerdiń) qatnasıwı</li>
+            <li>Processti turaqlı jaqsılaw (continuous improvement)</li>
+            <li>Faktlarǵa tiykarlanǵan qararlar qabıllaw</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ámeldegi nátiyje</h3>
+          <ul class="clean">
+            <li>Sapa — har bir bólimniń jeke jumısı emes, jıyındı maqset</li>
+            <li>Qatelerdi aldın aluw, emes son tuzetiw</li>
+            <li>Uzaq múddetli klient isenimin qáliplestiriw</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>ULIWMA SAPA BASQARIWI</span><span class="pageno">12 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 13: PROCESS QUALITY MANAGEMENT / PRODUCT CONFIRMATION -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Tastıyıqlaw</div>
+      <h2>Óndiris procesiniń sapasın basqarıw hám sapanı tastıyıqlaw</h2>
+      <div class="content">
+        <p>Process sapasın basqarıw — islep shıǵıw barısındaǵı hár bir basqıshtıń belgilengen standartlarǵa say ámelge asırılıwın baqlaw.</p>
+        <div class="pyramid" style="margin-top:16px;">
+          <div class="pyramid-row" style="width:60%;background:var(--blue-deep);">Sapanı tastıyıqlaw (QA) — strategiyalıq dárejede</div>
+          <div class="pyramid-row" style="width:75%;background:var(--blue-mid);">Sapanı qadaǵalaw (QC) — operatsiyalıq dárejede</div>
+          <div class="pyramid-row" style="width:90%;background:var(--teal);">Process audit hám metrika jıynaw — kúndelikli jumıs dárejesinde</div>
+        </div>
+        <p style="margin-top:20px;">QA — qatelerdiń aldın aluwǵa, QC — bar qatelerdi anıqlawǵa baǵdarlanǵan eki tamamlawshı tárep esaplanadı.</p>
+      </div>
+    </div>
+    <div class="footer"><span>PROCESS SAPASI / TASTIYIQLAW</span><span class="pageno">13 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 14: TECHNICAL QUALITY MANAGEMENT -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Ámelge asırıw aspekti</div>
+      <h2>Programmalıq támiynattı texnikalıq sapa basqarıwı</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Ámelge asırıw procesiniń ózgesheligi</h3>
+          <ul class="clean">
+            <li>Kod review hám statikalıq analiz quralları</li>
+            <li>Versiyalardı basqarıw (Git) hám branch siyasatı</li>
+            <li>Avtomatlastırılǵan qurıw (CI/CD) procesleri</li>
+            <li>Texnikalıq dokumentaciyanı júrgiziw</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Basqarıwdıń maqseti</h3>
+          <ul class="clean">
+            <li>Kod sapası mánislerin turaqlı dárejede saqlaw</li>
+            <li>Texnikalıq qarızdı (technical debt) azaytıw</li>
+            <li>Komandalar arasında bir qıylı standart ústaw</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>TEXNIKALIQ SAPA BASQARIWI</span><span class="pageno">14 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 15: PROCESS MANAGEMENT -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Basqarıw cikli</div>
+      <h2>Programmalıq támiynattı islep shıǵıw procesin basqarıw</h2>
+      <div class="content">
+        <div class="flow" style="margin-top:10px;">
+          <div class="flow-step"><div class="fnum">01</div><div class="flabel">Rejelestiriw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">02</div><div class="flabel">Talaplardı analiz</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">03</div><div class="flabel">Jobalastırıw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">04</div><div class="flabel">Kodlaw</div></div>
+        </div>
+        <div class="flow" style="margin-top:18px;">
+          <div class="flow-step"><div class="fnum">05</div><div class="flabel">Sınaw</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">06</div><div class="flabel">Jaylastırıw (deploy)</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="fnum">07</div><div class="flabel">Qollap-quwatlaw</div></div>
+        </div>
+        <p style="margin-top:26px;">Process basqarıwı — bul sikldiń hár basqıshın baqlaw, metrika jıynaw hám kerek bolǵanda qayta islew arqalı ámelge asırıladı (PDCA — Plan-Do-Check-Act sikli).</p>
+      </div>
+    </div>
+    <div class="footer"><span>ISLEP SHIǴIW PROCESIN BASQARIW</span><span class="pageno">15 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 16: BOUNDARY ANALYSIS / BLACK-WHITE BOX -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Sınaw metodları</div>
+      <h2>Shegaralıq analiz, "Qara quti" hám "Aq quti" sınaqları</h2>
+      <div class="two-col">
+        <div class="card">
+          <div class="badge blue">QARA QUTI</div>
+          <h3>Shegaralıq analiz (Boundary Value Analysis)</h3>
+          <p>Kiriw mánislerdiń shegara noqatlarında (min, max, min-1, max+1) sınaq ótkeriw, sebebi qateler kóbinese tap shegaralarda júz beredi.</p>
+          <p>Programmanıń ishki qurılısı tekserilmey, tek kiriw-shıǵıw qatnası tekseriledi.</p>
+        </div>
+        <div class="card">
+          <div class="badge amber">AQ QUTI</div>
+          <h3>Tastıyıqlawlardan paydalanıw (Assertion-based)</h3>
+          <p>Kodtıń ishki logikasın, barlıq tarmaqlardı (branch coverage) hám jollardı (path coverage) tekseriw ushın qollanıladı.</p>
+          <p>Kod ishine qoyılǵan tastıyıqlawlar (assertions) arqalı kútilmegen halatlar avtomatlıq túrde anıqlanadı.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>SINAW METODLARI</span><span class="pageno">16 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 17: TEST PLANNING, V&V, AUTOMATION, TYPES -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Sınaq sho'lkemlestiriw</div>
+      <h2>Testlerdi rejelestiriw, V&amp;V hám avtomatlastırılǵan testlew</h2>
+      <div class="three-col">
+        <div class="card">
+          <h3>Verifikatsiya</h3>
+          <p style="font-size:15px;">"Dúzilgen durıs pa?" — spetsifikatsiyaǵa say ámelge asırılǵanın tekseriw.</p>
+        </div>
+        <div class="card">
+          <h3>Validatsiya</h3>
+          <p style="font-size:15px;">"Durıs nárse dúzilgen be?" — paydalanıwshı talabına say keliwin tekseriw.</p>
+        </div>
+        <div class="card">
+          <h3>Sistema testi</h3>
+          <p style="font-size:15px;">Tutas sistemanı, barlıq komponentlerdiń ózara islewin tekseriw.</p>
+        </div>
+      </div>
+      <div style="margin-top:18px;">
+        <h3 style="margin-bottom:10px;">Testlew túrleri</h3>
+        <p style="font-size:16px;">Birlik (unit) test → Integraciya testi → Sistema testi → Qabıllaw (acceptance) testi → Regressiya testi. Avtomatlastırılǵan testlew (CI ishinde) bul basqıshlardı tez-tez hám sapalı qaytalawǵa imkan beredi.</p>
+      </div>
+    </div>
+    <div class="footer"><span>TESTLERDI REJELESTIRIW</span><span class="pageno">17 / 18</span></div>
+  </section>
+
+  <!-- SLIDE 18: CERTIFICATION LEGAL PROCEDURE, QUALITY MODEL, MATURITY, CAPABILITY -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Juwmaqlawshı basqısh</div>
+      <h2>Sertifikatlawdıń huqıqıy tártibi, sapa basqarıw modeli hám rawajlanıw basqıshları</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Huqıqıy tártip mazmunı</h3>
+          <ul class="clean">
+            <li>Sertifikatlaw — mámleket yamasa xalıqaralıq orgon tárepinen tastıyıqlanǵan rásmiy procedura</li>
+            <li>Nızamlı kúshke iye sertifikat — ónimdi rásmiy aylanısqa qosıw tiykarı</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Rawajlanıw basqıshı (CMMI)</h3>
+          <ul class="clean">
+            <li><b>1-dáreje:</b> Baslapqı (process tártipsiz)</li>
+            <li><b>2-dáreje:</b> Basqarılatın</li>
+            <li><b>3-dáreje:</b> Anıqlanǵan</li>
+            <li><b>4-dáreje:</b> Sandıq basqarılatın</li>
+            <li><b>5-dáreje:</b> Optimalastırılǵan (potencial imkaniyatlardı jetilistiriw)</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:16px;font-style:italic;color:var(--blue-mid);">Joqarı dárejedegi kámalge yetiwshi (maturity) — process turaqlılıǵı hám turaqlı jetilisiwdiń kepili esaplanadı.</p>
+    </div>
+    <div class="footer"><span>JUWMAQ</span><span class="pageno">18 / 18</span></div>
+  </section>
+
+</div>
+
+<button class="nav-btn nav-prev" onclick="prevSlide()" aria-label="Aldıńǵı">‹</button>
+<button class="nav-btn nav-next" onclick="nextSlide()" aria-label="Keyingi">›</button>
+<button class="menu-btn" onclick="toggleMenu()">MENU</button>
+
+<div class="menu-overlay" id="menuOverlay">
+  <button class="menu-close" onclick="toggleMenu()">&times;</button>
+  <div class="menu-box">
+    <h2>Slaydlar dizimi</h2>
+    <div class="toc-grid" id="menuGrid"></div>
+  </div>
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  const total = slides.length;
+
+  function showSlide(i){
+    slides[current].classList.remove('active');
+    current = (i + total) % total;
+    slides[current].classList.add('active');
+    document.getElementById('progressBar').style.width = ((current+1)/total*100) + '%';
+  }
+  function nextSlide(){ showSlide(current+1); }
+  function prevSlide(){ showSlide(current-1); }
+  function goTo(i){ showSlide(i); toggleMenu(); }
+
+  function toggleMenu(){
+    document.getElementById('menuOverlay').classList.toggle('active');
+  }
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+    if(e.key === 'ArrowLeft') prevSlide();
+    if(e.key === 'Escape') document.getElementById('menuOverlay').classList.remove('active');
+  });
+
+  // build menu grid by cloning toc content
+  const tocSource = document.querySelectorAll('.toc-item');
+  const menuGrid = document.getElementById('menuGrid');
+  tocSource.forEach((item, idx) => {
+    const clone = item.cloneNode(true);
+    menuGrid.appendChild(clone);
+  });
+
+  document.getElementById('progressBar').style.width = (100/total) + '%';
+</script>
+
+</body>
+</html>
